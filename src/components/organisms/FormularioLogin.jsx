@@ -3,9 +3,7 @@ import { Link } from 'react-router-dom'
 import Form from 'react-bootstrap/Form'
 import Button from 'react-bootstrap/Button'
 import MensajeFormulario from '../atoms/MensajeFormulario'
-import { credencialesAdmin } from '../../data/admin'
 import AuthService from '../../services/AuthService'
-import { esCorreoValido } from '../../utils/validaciones'
 
 function FormularioLogin({ onIniciarSesion }) {
   const [usuario, setUsuario] = useState('')
@@ -26,48 +24,26 @@ function FormularioLogin({ onIniciarSesion }) {
       return
     }
 
-    // Administrador: el backend valida las credenciales y entrega el token JWT
-    if (usuario.trim() === credencialesAdmin.usuario) {
-      AuthService.login(usuario.trim(), contrasena)
-        .then((response) => {
-          localStorage.setItem('token', response.data.token)
+    // El backend valida el usuario en la tabla usuarios y responde con el token JWT y el rol
+    AuthService.login(usuario.trim(), contrasena)
+      .then((response) => {
+        localStorage.setItem('token', response.data.token)
+        localStorage.setItem('emailUsuario', response.data.usuario)
+
+        // ADMIN entra al Panel de Control; USER entra como paciente
+        if (response.data.rol === 'ADMIN') {
           onIniciarSesion('admin')
-        })
-        .catch((error) => {
-          if (error.response && error.response.status === 401) {
-            setMensaje('Usuario o contraseña de administrador incorrectos.')
-          } else {
-            setMensaje('No se pudo conectar con el servidor. Revisa que el backend esté encendido.')
-          }
-        })
-      return
-    }
-
-    // Si no es el administrador, se valida como paciente registrado (primera entrega)
-    if (!esCorreoValido(usuario.trim())) {
-      setMensaje('Debes ingresar un correo electrónico válido.')
-      return
-    }
-
-    if (contrasena.length < 8 || contrasena.length > 15) {
-      setMensaje('La contraseña debe tener entre 8 y 15 caracteres.')
-      return
-    }
-
-    const emailRegistrado = localStorage.getItem('emailUsuario')
-    const contraRegistrada = localStorage.getItem('contraUsuario')
-
-    if (!emailRegistrado || !contraRegistrada) {
-      setMensaje('No existe un usuario registrado. Primero debes registrarte.')
-      return
-    }
-
-    if (usuario.trim().toLowerCase() !== emailRegistrado || contrasena !== contraRegistrada) {
-      setMensaje('Correo o contraseña incorrectos.')
-      return
-    }
-
-    onIniciarSesion('usuario')
+        } else {
+          onIniciarSesion('usuario')
+        }
+      })
+      .catch((error) => {
+        if (error.response && error.response.status === 401) {
+          setMensaje('Usuario o contraseña incorrectos.')
+        } else {
+          setMensaje('No se pudo conectar con el servidor. Revisa que el backend esté encendido.')
+        }
+      })
   }
 
   return (

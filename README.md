@@ -24,15 +24,17 @@ El catálogo y el Panel de Control ya no usan datos en memoria: hacen el CRUD co
 | Archivo | Qué hace |
 | :--- | :--- |
 | `src/services/ProductoService.js` | Llama a `http://localhost:8080/api/v1/productos` (GET, POST, PUT, DELETE) |
-| `src/services/AuthService.js` | Inicia sesión en `POST /api/v1/auth/login` y recibe el token JWT |
+| `src/services/AuthService.js` | Inicia sesión (`POST /api/v1/auth/login`, recibe el token JWT y el rol) y registra pacientes (`POST /api/v1/auth/registro`) |
 | `src/utils/adaptarPlan.js` | Convierte cada producto del backend en un plan para React (imagen y complemento) |
 
 | Acción en la página | Petición al backend |
 | :--- | :--- |
 | Abrir Productos o el detalle | `GET /api/v1/productos` |
-| Agregar plan (Panel de Control) | `POST /api/v1/productos` con token |
-| Guardar cambios (Panel de Control) | `PUT /api/v1/productos/{id}` con token |
-| Eliminar (Panel de Control) | `DELETE /api/v1/productos/{id}` con token |
+| Iniciar sesión | `POST /api/v1/auth/login` |
+| Registrarse | `POST /api/v1/auth/registro` (crea un usuario USER) |
+| Agregar plan (Panel de Control) | `POST /api/v1/productos` con token ADMIN |
+| Guardar cambios (Panel de Control) | `PUT /api/v1/productos/{id}` con token ADMIN |
+| Eliminar (Panel de Control) | `DELETE /api/v1/productos/{id}` con token ADMIN |
 
 Si el backend está apagado, el catálogo muestra el mensaje "No se pudieron cargar los planes".
 
@@ -42,13 +44,18 @@ Para ejecutar las pruebas unitarias:
 npm test
 ```
 
-## Credenciales del administrador
+## Usuarios y roles
 
-| Usuario | Contraseña |
-| :--- | :--- |
-| admin | admin |
+Los usuarios están en la tabla `usuarios` del backend (contraseñas cifradas con BCrypt). El login devuelve un **token JWT** con el rol, y el frontend decide qué mostrar según ese rol. El backend también revisa el rol en cada petición, así que no basta con esconder el Panel de Control.
 
-El backend valida el usuario y la contraseña del administrador y entrega un **token JWT** (válido 1 hora). La sesión se guarda en `localStorage` (claves `sesion` y `token`) y se mantiene al recargar la página hasta presionar **Cerrar sesión**, que borra ambas. Si el token vence, hay que cerrar sesión y volver a ingresar.
+| Usuario | Contraseña | Rol | Acceso en el sitio |
+| :--- | :--- | :--- | :--- |
+| admin | admin | ADMIN | Panel de Control (crear, editar y eliminar planes) |
+| cliente | cliente | USER | Catálogo, carrito y Mi Perfil. El Panel muestra "Acceso restringido" |
+
+Quien se registra en `/registro` queda como USER y puede iniciar sesión con su correo.
+
+La sesión se guarda en `localStorage` (claves `sesion` y `token`) y se mantiene al recargar la página hasta presionar **Cerrar sesión**. El token dura 1 hora; si vence, hay que volver a iniciar sesión.
 
 ## Páginas y rutas
 
@@ -107,11 +114,11 @@ src/
 Se mantienen las validaciones de la primera entrega:
 
 - **Registro:** nombre y apellido solo letras, RUT `XX.XXX.XXX-X`, mayor de 18 años, teléfono `+569XXXXXXXX`, correo @gmail.com / @outlook.com / @duocuc.cl, contraseña segura de 8 a 15 caracteres y confirmación.
-- **Login:** campos obligatorios, formato de correo y largo de contraseña.
+- **Login:** campos obligatorios; el usuario y la contraseña los valida el backend.
 - **Pago con tarjeta:** 16 dígitos, titular solo letras, vencimiento `MM/AA` y CVV de 3 números.
 
 Campos de contexto agregados al registro: **peso (kg)**, **estatura (cm)** y **objetivo nutricional**.
 
 ## Pruebas
 
-22 pruebas unitarias con Vitest y React Testing Library, documentadas en [`plan_de_pruebas.md`](plan_de_pruebas.md).
+25 pruebas unitarias con Vitest y React Testing Library, documentadas en [`plan_de_pruebas.md`](plan_de_pruebas.md).

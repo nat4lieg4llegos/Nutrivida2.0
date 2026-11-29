@@ -57,6 +57,7 @@ function App() {
   const cerrarSesion = () => {
     localStorage.removeItem('sesion')
     localStorage.removeItem('token')
+    localStorage.removeItem('emailUsuario')
     setSesion(null)
   }
 

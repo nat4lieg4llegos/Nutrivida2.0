@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Form from 'react-bootstrap/Form'
 import Button from 'react-bootstrap/Button'
 import MensajeFormulario from '../atoms/MensajeFormulario'
+import AuthService from '../../services/AuthService'
 import {
   esSoloLetras,
   esRutValido,
@@ -107,29 +108,38 @@ function FormularioRegistro() {
       return
     }
 
-    // Se guardan los datos para poder iniciar sesión y verlos en "Mi Perfil"
-    localStorage.setItem('emailUsuario', email.trim().toLowerCase())
-    localStorage.setItem('contraUsuario', contrasena)
-    localStorage.setItem('nombreUsuario', nombre.trim() + ' ' + apellido.trim())
-    localStorage.setItem('telefonoUsuario', telefono.trim())
-    localStorage.setItem('pesoUsuario', peso)
-    localStorage.setItem('estaturaUsuario', estatura)
-    localStorage.setItem('objetivoUsuario', objetivo)
+    // El usuario se crea en el backend con rol USER (la contraseña se guarda cifrada en MySQL)
+    AuthService.registro(email.trim().toLowerCase(), contrasena)
+      .then(() => {
+        // Datos de contexto para mostrar en "Mi Perfil"
+        localStorage.setItem('nombreUsuario', nombre.trim() + ' ' + apellido.trim())
+        localStorage.setItem('telefonoUsuario', telefono.trim())
+        localStorage.setItem('pesoUsuario', peso)
+        localStorage.setItem('estaturaUsuario', estatura)
+        localStorage.setItem('objetivoUsuario', objetivo)
 
-    setNombre('')
-    setApellido('')
-    setRut('')
-    setFecnac('')
-    setTelefono('')
-    setEmail('')
-    setContrasena('')
-    setConfirmarContrasena('')
-    setPeso('')
-    setEstatura('')
-    setObjetivo('')
+        setNombre('')
+        setApellido('')
+        setRut('')
+        setFecnac('')
+        setTelefono('')
+        setEmail('')
+        setContrasena('')
+        setConfirmarContrasena('')
+        setPeso('')
+        setEstatura('')
+        setObjetivo('')
 
-    setTipoMensaje('exito')
-    setMensaje('¡Registro exitoso! Ya puedes iniciar sesión.')
+        setTipoMensaje('exito')
+        setMensaje('¡Registro exitoso! Ya puedes iniciar sesión con tu correo.')
+      })
+      .catch((error) => {
+        if (error.response && error.response.status === 409) {
+          mostrarError('Ya existe una cuenta registrada con ese correo.')
+        } else {
+          mostrarError('No se pudo conectar con el servidor. Revisa que el backend esté encendido.')
+        }
+      })
   }
 
   return (

@@ -12,7 +12,7 @@
 **Comando para ejecutar:** `npm test` (o `npx vitest run` para una sola ejecución)
 <br />
 
-**Fecha de ejecución:** 16-11-2026
+**Fecha de ejecución:** 29-11-2026
 
 ## Alcance
 
@@ -21,7 +21,7 @@ Se prueban los componentes y funcionalidades críticas de la tienda:
 - **Catálogo:** tarjeta de producto, favoritos y búsqueda dinámica.
 - **Compra:** cantidad de sesiones, total, carrito y complemento recomendado de cada plan.
 - **Formularios:** validación del registro y del login.
-- **Seguridad:** acceso privado al Panel de Control y login del administrador contra el backend (token JWT).
+- **Seguridad:** acceso privado al Panel de Control, login contra el backend (token JWT con rol ADMIN o USER) y registro de pacientes en la base de datos.
 - **CRUD con el backend:** listar, crear, editar y eliminar planes a través de `ProductoService` (axios).
 - **Integración:** mensaje cuando el backend no responde.
 - **Enrutamiento:** ruta comodín 404.
@@ -57,12 +57,15 @@ Las pruebas no necesitan el backend encendido: `ProductoService` y `AuthService`
 | PU-020 | DetallePlan (complemento) | No debe mostrar complemento en un plan creado desde el Panel de Control | Plan mock sin complemento | Renderizar el detalle del plan | No aparece el botón "Agregar complemento" | ✅ Pasa |
 | PU-021 | App (catálogo, GET) | Debe cargar los planes del catálogo desde el backend | Backend simulado con 4 planes | Abrir /productos | Se llama a `getAllProductos` y se ven 4 tarjetas | ✅ Pasa |
 | PU-022 | App (manejo de errores) | Debe mostrar un mensaje si el backend no responde | Backend simulado apagado (error de red) | Abrir /productos | Aparece "No se pudieron cargar los planes" y no se muestran tarjetas | ✅ Pasa |
+| PU-023 | FormularioLogin (rol USER) | Debe iniciar sesión como paciente cuando el backend responde rol USER | `AuthService` simulado con el usuario cliente | Escribir cliente / cliente y enviar | La sesión es "usuario" (paciente), no "admin", y se guarda el token | ✅ Pasa |
+| PU-024 | FormularioRegistro (backend) | Debe registrar al paciente en el backend con rol USER | `AuthService` simulado, formulario con datos válidos | Presionar "Registrar" | Se llama a `AuthService.registro` con el correo y la contraseña, y aparece "Registro exitoso" | ✅ Pasa |
+| PU-025 | FormularioRegistro (correo repetido) | Debe avisar si el correo ya está registrado | `AuthService` simulado responde 409 para ana@gmail.com | Presionar "Registrar" | Aparece "Ya existe una cuenta registrada con ese correo" | ✅ Pasa |
 
 ## Resultado de la ejecución
 
 ```
 Test Files  9 passed (9)
-     Tests  22 passed (22)
+     Tests  25 passed (25)
 ```
 
-Se ejecutaron 22 pruebas unitarias y las 22 pasaron. No se detectaron defectos.
+Se ejecutaron 25 pruebas unitarias y las 25 pasaron. No se detectaron defectos.
