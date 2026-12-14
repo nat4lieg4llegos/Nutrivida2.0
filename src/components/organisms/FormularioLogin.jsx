@@ -55,6 +55,7 @@ function FormularioLogin({ onIniciarSesion }) {
         <Form.Label>Usuario o correo electrónico</Form.Label>
         <Form.Control
           type="text"
+          autoComplete="username"
           placeholder="ejemplo@gmail.com"
           value={usuario}
           onChange={(e) => setUsuario(e.target.value)}
@@ -65,6 +66,7 @@ function FormularioLogin({ onIniciarSesion }) {
         <Form.Label>Contraseña</Form.Label>
         <Form.Control
           type="password"
+          autoComplete="current-password"
           placeholder="Ingresa tu contraseña"
           value={contrasena}
           onChange={(e) => setContrasena(e.target.value)}
