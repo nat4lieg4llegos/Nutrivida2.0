@@ -147,28 +147,28 @@ function FormularioRegistro() {
       <h2>Registrar Usuario</h2>
 
       <Form.Label htmlFor="nombre">Nombre:</Form.Label>
-      <Form.Control type="text" id="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
+      <Form.Control type="text" autoComplete="given-name" id="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
 
       <Form.Label htmlFor="apellido">Apellido:</Form.Label>
-      <Form.Control type="text" id="apellido" value={apellido} onChange={(e) => setApellido(e.target.value)} />
+      <Form.Control type="text" autoComplete="family-name" id="apellido" value={apellido} onChange={(e) => setApellido(e.target.value)} />
 
       <Form.Label htmlFor="rut">RUT:</Form.Label>
       <Form.Control type="text" id="rut" placeholder="XX.XXX.XXX-X" value={rut} onChange={(e) => setRut(e.target.value)} />
 
       <Form.Label htmlFor="fecnac">Fecha de nacimiento:</Form.Label>
-      <Form.Control type="date" id="fecnac" value={fecnac} onChange={(e) => setFecnac(e.target.value)} />
+      <Form.Control type="date" autoComplete="bday" id="fecnac" value={fecnac} onChange={(e) => setFecnac(e.target.value)} />
 
       <Form.Label htmlFor="telefono">Teléfono:</Form.Label>
-      <Form.Control type="tel" id="telefono" placeholder="+56912345678" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
+      <Form.Control type="tel" autoComplete="tel" id="telefono" placeholder="+56912345678" value={telefono} onChange={(e) => setTelefono(e.target.value)} />
 
       <Form.Label htmlFor="email">Email:</Form.Label>
-      <Form.Control type="email" id="email" placeholder="ejemplo@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <Form.Control type="email" autoComplete="email" id="email" placeholder="ejemplo@gmail.com" value={email} onChange={(e) => setEmail(e.target.value)} />
 
       <Form.Label htmlFor="contrasena">Contraseña:</Form.Label>
-      <Form.Control type="password" id="contrasena" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
+      <Form.Control type="password" autoComplete="new-password" id="contrasena" value={contrasena} onChange={(e) => setContrasena(e.target.value)} />
 
       <Form.Label htmlFor="confirmarContrasena">Confirmar contraseña:</Form.Label>
-      <Form.Control type="password" id="confirmarContrasena" value={confirmarContrasena} onChange={(e) => setConfirmarContrasena(e.target.value)} />
+      <Form.Control type="password" autoComplete="new-password" id="confirmarContrasena" value={confirmarContrasena} onChange={(e) => setConfirmarContrasena(e.target.value)} />
 
       <p className="formulario-subtitulo">Datos para tu plan nutricional</p>
 
